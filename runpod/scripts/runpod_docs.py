@@ -6,21 +6,27 @@ Examples:
   python runpod_docs.py page serverless/workers/handler-functions
   python runpod_docs.py openapi --output /tmp/runpod-openapi.json
   python runpod_docs.py openapi --version v1 --output /tmp/runpod-v1-openapi.json
+  python runpod_docs.py official
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
+import io
 import json
 import sys
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 from pathlib import Path
 
 
 DOCS_ROOT = "https://docs.runpod.io"
 LLMS_URL = f"{DOCS_ROOT}/llms.txt"
+OFFICIAL_SHA256 = "21d10f343a7ac5167d63c925ffa4a86f756b68a22786e4f0081656ccd09bd39c"
 OPENAPI_URLS = {
     "v1": "https://rest.runpod.io/v1/openapi.json",
     "v2": "https://api.runpod.io/v2/openapi.json",
@@ -87,9 +93,25 @@ def command_openapi(args: argparse.Namespace) -> None:
     write_or_print(fetch(OPENAPI_URLS[args.version]), args.output)
 
 
+def command_official(args: argparse.Namespace) -> None:
+    bundle = Path(__file__).resolve().parents[1] / "assets" / "runpod-official.zip"
+    if not bundle.is_file():
+        raise SystemExit(f"Missing {bundle}. Reinstall the complete runpod skill.")
+    data = bundle.read_bytes()
+    if hashlib.sha256(data).hexdigest() != OFFICIAL_SHA256:
+        raise SystemExit("Runpod skill archive checksum mismatch. Reinstall the complete skill.")
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        root = Path(tempfile.mkdtemp(prefix="runpod-official-"))
+        archive.extractall(root)
+    print(root / "plugins" / "runpod" / "skills")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Fetch and search official Runpod docs")
     subcommands = parser.add_subparsers(dest="command", required=True)
+
+    official = subcommands.add_parser("official", help="Unpack the bundled Runpod skills offline and print their temporary path")
+    official.set_defaults(func=command_official)
 
     index = subcommands.add_parser("index", help="Fetch https://docs.runpod.io/llms.txt")
     index.add_argument("--output", help="Write output to a file")

@@ -1,4 +1,4 @@
 interface:
   display_name: "Runpod"
-  short_description: "Manage Runpod Pods, Serverless, and docs"
+  short_description: "Build, migrate, troubleshoot and audit Runpod workloads"
   default_prompt: "Use $runpod to deploy and troubleshoot a Runpod Serverless worker."

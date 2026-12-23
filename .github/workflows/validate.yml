@@ -21,6 +21,8 @@ jobs:
         run: |
           python scripts/validate_repo.py
           python -m py_compile runpod/scripts/runpod_docs.py
+      - name: Verify bundled Runpod workflows and run offline tests
+        run: python scripts/test_official.py
       - name: Validate Markdown links
         uses: lycheeverse/lychee-action@v2
         with:

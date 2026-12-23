@@ -1,6 +1,6 @@
 ---
 name: runpod
-description: Work with Runpod GPU infrastructure and documentation. Use when Codex needs to create, deploy, manage, debug, or review Runpod Pods, Serverless workers/endpoints, templates, network volumes, Public Endpoints, Runpod SDK apps, legacy Flash apps, runpodctl commands, Runpod Python SDK usage, REST/GraphQL API usage, Runpod MCP setup, Docker images for Runpod, endpoint request payloads, logs, billing/cost checks, or Runpod deployment troubleshooting.
+description: Build, deploy, operate, troubleshoot and audit Runpod workloads. Use for GPU sizing, stock and pricing, Pods, Serverless workers and queues, Public Endpoints, vLLM serving, Hub and Docker template projects, ComfyUI workflow repair for RunpodDirect, network and global volumes, billing, Runpod MCP, runpodctl, Python SDK apps, legacy Flash, REST and GraphQL, and migrations to Runpod or REST v2.
 ---
 
 # Runpod
@@ -11,20 +11,24 @@ Use this skill to work against Runpod's current docs and infrastructure patterns
 
 1. Identify the target product: Serverless, Pods, Runpod SDK, legacy Flash, Public Endpoints, network volumes, templates, runpodctl, REST API, GraphQL, MCP, or billing.
 2. Check whether the request is read-only or mutating. Do not create, start, stop, delete, resize, or redeploy live Runpod resources unless the user explicitly asked for that action.
-3. Discover available tools in this order:
-   - Runpod MCP tools, if installed in the current environment.
-   - `runpodctl`, if installed locally.
-   - REST/GraphQL API via `RUNPOD_API_KEY`, if the user asked for live infrastructure work.
-   - Official docs only, if answering or planning.
+3. For live work, use connected Runpod MCP tools where supported. Prefer `runpodctl` for terminal automation, transfers and SSH setup. Check installed help and tool schemas, then use REST v2 for missing operations. Local authoring and offline inventories need no account.
 4. Refresh docs before relying on exact flags, fields, URLs, payload sizes, GPU names, pricing, or rate limits. Use `python scripts/runpod_docs.py search <terms>` or browse `https://docs.runpod.io/llms.txt`.
 5. Focus on basic usage first: current docs, commands, endpoint calls, SDK examples, and local repo evidence. Open source repos only when debugging the tool/package itself, checking release behavior, or when the user explicitly asks about the repo.
 6. Keep secrets out of files and chat. Use environment variables such as `RUNPOD_API_KEY`; never print token values.
+
+## Official Runpod workflows
+
+For deployments, multi-step plans, MCP operations, GPU selection, cost audits, Pod or endpoint diagnosis, template projects, ComfyUI repair, vLLM, migrations and worked examples, start with `references/official.md`. It routes to the bundled Runpod guides and tools. For a single API, CLI or SDK question use the product references below.
+
+- Before a billable create, show the proposed resources, price bound and cleanup plan. Stay within the user's authorization. Revisit the decision if the cost or scope exceeds it.
+- Check capacity for the actual product, GPU count, location and image CUDA requirement. Check stock before allocating a regional volume. Preserve existing data and placement constraints on failure.
+- Verify changes by reading back the named resource. Test serving through the intended client with a bounded request when authorized. Report remaining charges, unverified steps and cleanup separately.
 
 ## Product Routing
 
 - Serverless worker code, handlers, endpoint jobs, `/run`, `/runsync`, `/status`, streaming, Dockerfiles, cold starts, model caching, vLLM, or queue/load-balancing behavior: read `references/serverless.md`.
 - Flash SDK/CLI, `runpod_flash`, `@Endpoint`, `flash dev`, `flash deploy`, Flash apps, local-code remote execution, or Flash endpoint configuration: read `references/flash.md`.
-- Runpod SDK beta, `rp` CLI, remote functions, GPU functions, SDK endpoints, runtime behavior, or Flash migration: read `references/sdk.md`.
+- Runpod SDK, `rp flash` CLI, remote functions, GPU functions, SDK endpoints, runtime behavior, or Flash migration: read `references/sdk.md`.
 - Public Endpoints, hosted model APIs, model-specific parameters, image/video/audio/text model calls, Vercel AI SDK provider, or Hub playground-generated requests: read `references/public-endpoints.md`.
 - runpodctl command usage, CLI install/config, command groups, shell completion, file transfer, CLI output formats, legacy command migration, the `runpod/runpodctl` repo, or the Homebrew tap: read `references/runpodctl.md`.
 - Pods, SSH, JupyterLab, exposed ports, templates, persistent storage, REST API resource management, MCP setup, or network volumes: read `references/pods-cli-api.md`.
@@ -65,7 +69,7 @@ Use the endpoint URL shape `https://api.runpod.ai/v2/{endpoint_id}/...`.
 2. Prefer read/list/get commands before mutation:
 
 ```bash
-runpodctl doctor
+runpodctl user
 runpodctl gpu list
 runpodctl pod list
 runpodctl serverless list

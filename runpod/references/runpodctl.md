@@ -54,7 +54,7 @@ Some Runpod Pod templates include `runpodctl` and a Pod-scoped API key, but avai
 Start with read/list/get commands before mutation:
 
 ```bash
-runpodctl doctor
+runpodctl user
 runpodctl gpu list
 runpodctl datacenter list
 runpodctl template search pytorch

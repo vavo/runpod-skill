@@ -9,13 +9,14 @@ It is built for agents that need to do real Runpod work without pretending yeste
 
 - Serverless workers, handlers, endpoint jobs, Batch Inference, local testing, Docker packaging, cold starts, logs, model caching, vLLM, and worker fitness checks.
 - Pods, templates, exposed ports, SSH, persistent storage, network volumes, billing/cost guardrails, and `runpodctl` workflows.
-- Runpod SDK beta workflows for remote GPU functions, app deployment, the `rp` CLI, and runtime behavior, plus migration guidance from legacy Flash.
+- Runpod SDK workflows for remote GPU functions, app deployment, the `rp flash` CLI, and runtime behavior, plus migration guidance from legacy Flash.
 - Legacy Flash SDK and CLI workflows, including `runpod_flash`, `Endpoint`, local dev, deployment, app environments, custom containers, and storage.
 - Public Endpoints model APIs for hosted image, video, audio, and text models, with model-page lookup instead of stale hardcoded catalogs.
 - Runpod MCP setup and safe operation notes for Codex-compatible infrastructure management.
 - Python SDK usage for endpoint requests, worker patterns, and API-key handling.
 - REST API v2 resource management, API v1/GraphQL migration, and GraphQL maintenance, including the separate GraphQL spec at `https://graphql-spec.runpod.io`.
 - A docs helper script that searches and fetches current Runpod documentation from the official docs index.
+- All 18 [official Runpod skills](https://github.com/runpod/runpod-plugins-official/tree/0758cda39a2e5e9bdb5a6fe438433bcfc8c15e37/plugins/runpod/skills) through one `$runpod` entry point, including GPU discovery, cost audits, Pod diagnostics, endpoint tuning, template authoring, vLLM tests, ComfyUI repairs and cloud migration.
 
 ## Why This Exists
 
@@ -55,6 +56,9 @@ Start a new Codex chat, then begin your message with `$runpod` and describe what
 $runpod help me choose between a Pod and Serverless for this project
 $runpod check this Dockerfile before I deploy it to Runpod
 $runpod help me call a current Public Endpoint
+$runpod inventory this Modal project and plan a migration to Runpod without deploying
+$runpod check this ComfyUI PNG for missing models and write a repaired workflow
+$runpod explain last week's Serverless charges by endpoint without changing anything
 ```
 
 You can ask questions first. The skill will identify the right Runpod product and current documentation before suggesting commands or making changes.
@@ -65,10 +69,13 @@ You can ask questions first. The skill will identify the right Runpod product an
 runpod/
 ├── SKILL.md
 ├── agents/openai.yaml
+├── assets/runpod-official.zip
 ├── references/
+│   ├── api-v2.md
 │   ├── doc-map.md
 │   ├── flash.md
 │   ├── graphql.md
+│   ├── official.md
 │   ├── pods-cli-api.md
 │   ├── public-endpoints.md
 │   ├── runpodctl.md
@@ -92,17 +99,31 @@ python runpod/scripts/runpod_docs.py openapi --output /tmp/runpod-openapi.json
 
 Less stale magic. Fewer expensive surprises.
 
+## Official Runpod tools
+
+The [workflow guide](runpod/references/official.md) selects the relevant material from Runpod v2.6.1. The archive keeps the original directory layout and relative links outside Codex skill discovery. To inspect it or run an inventory locally, use Python 3 from the repo root.
+
+```bash
+guides=$(python3 runpod/scripts/runpod_docs.py official) || exit 1
+python3 -B "$guides/runpod-migrate/scripts/rp_api_inventory.py" /path/to/project
+python3 -B "$guides/runpod-cloud-migrate/scripts/scan_cloud_usage.py" /path/to/project
+```
+
+The helper checks SHA-256 and unpacks into a fresh temporary directory. It works offline and leaves MCP configuration alone. The vLLM client needs the OpenAI Python package and makes live inference calls when invoked.
+
+The archive was built in the upstream repository at commit `0758cda39a2e5e9bdb5a6fe438433bcfc8c15e37` with `git archive --format=zip HEAD LICENSE plugins/runpod/skills > runpod-official.zip`. When updating, review the upstream changes, refresh the digest in `runpod_docs.py` and run the offline checks.
+
 ## Validate
 
 From a machine that has the Codex skill-creator tools available:
 
 ```bash
 uv run --with pyyaml python /path/to/skill-creator/scripts/quick_validate.py runpod
+uv run --with pyyaml python scripts/validate_repo.py
+python3 scripts/test_official.py
 ```
 
-The local build of this skill validated successfully with `quick_validate.py`.
-
 ## 📜 License
-MIT License - go wild, make cool stuff, just don't blame us if your AI starts writing poetry about toast.
+The original Codex skill uses the [MIT License](LICENSE). The unmodified Runpod skills in `runpod/assets/runpod-official.zip` are distributed under Apache-2.0 with their license inside the archive.
 
 Made with ❤️ and way too much coffee by vavo

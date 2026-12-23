@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-23
+
+- Integrated Runpod's 18 official skills from v2.6.1, including worked examples, migration scanners, ComfyUI repair tools and vLLM checks.
+- Added offline extraction and verification, hosted MCP setup and current Runpod SDK routing.
+
 ## 2026-11-22
 
 - Rewrote the README installation and first-use instructions for beginners.

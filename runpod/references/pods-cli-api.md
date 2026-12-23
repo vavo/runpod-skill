@@ -27,20 +27,13 @@ For live mutations, list/get first. IDs beat names. Names are for humans and bug
 
 ## Runpod MCP
 
-Runpod documents two MCP servers:
-
-- API MCP server via `npx -y @runpod/mcp-server@latest`, authenticated with `RUNPOD_API_KEY`.
-- Docs MCP server for documentation search, no API key required.
-
-The API MCP server requires Node.js 18 or newer and exposes infrastructure tools for Pods, Serverless endpoints, templates, network volumes, and container registry auths. The npm package is `@runpod/mcp-server`; the package binary is `runpod-mcp`.
-
-For Codex CLI, the documented API MCP setup shape is:
+For interactive Codex setup, prefer the hosted API server with browser OAuth. Only configure it when asked.
 
 ```bash
-codex mcp add runpod --env RUNPOD_API_KEY=your_api_key_here -- npx -y @runpod/mcp-server@latest
+codex mcp add runpod --url https://mcp.runpod.io/
 ```
 
-Do not install or reconfigure MCP servers unless the user asks. If missing, give the command with the token placeholder, not the token.
+Use `https://docs.runpod.io/mcp` for documentation search. For headless or local API MCP setup, check `https://docs.runpod.io/get-started/mcp-servers` for bearer auth or the `@runpod/mcp-server` stdio package. MCP OAuth does not authenticate the CLI or SDK.
 
 Treat the API MCP server as a live infrastructure control plane. Its `RUNPOD_API_KEY` can grant broad account access, so prefer a scoped/separate API key when the user's account model supports it, never commit `.mcp.json` with secrets, and list/get resources before mutating them.
 
