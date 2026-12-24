@@ -116,11 +116,17 @@ The first five tools run locally. The vLLM tester requires the OpenAI Python pac
 
 ### Updating the bundled version
 
-The archive was built in the upstream repository at commit `0758cda39a2e5e9bdb5a6fe438433bcfc8c15e37` with `git archive --format=zip HEAD LICENSE plugins/runpod/skills > runpod-official.zip`. When updating, review the upstream changes, refresh the digest in `runpod_docs.py` and run the offline checks.
+The [update workflow](.github/workflows/update-official.yml) checks Runpod's latest stable GitHub release daily at 06:17 UTC. You can also start it under **Actions → Check official Runpod skills → Run workflow** on `main`.
+
+Each newer version gets one pull request with links to the release and the upstream diff. Closing a PR skips that version. Review and merge stay manual. After merging, repeat the [install step](#2-install-it-for-codex) to update your local copy.
+
+The archive was built in the upstream repository at commit `0758cda39a2e5e9bdb5a6fe438433bcfc8c15e37` with `git archive --format=zip HEAD LICENSE plugins/runpod/skills > runpod-official.zip`. To prepare a newer release locally, run `python3 scripts/update_official.py vX.Y.Z` with its stable tag. The updater verifies the version, rebuilds the archive, updates its SHA-256 digest and refreshes the version and counts in the docs. It skips older or matching versions.
+
+Review the upstream comparison before running the new scripts. If Runpod adds or removes skills, update the [workflow guide](runpod/references/official.md) to match. CI checks the guide against the archive.
 
 ## Validate
 
-From the repository root, run `python3 scripts/test_official.py` to verify the guide index, check all six tools with `--help` and run the 101 bundled tests offline.
+From the repository root, run `python3 scripts/test_official.py` to verify the guide index, check each tool with `--help` and run the bundled tests offline.
 
 For the metadata checks, use your local Codex skill-creator installation and the repository validator.
 

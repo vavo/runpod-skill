@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-24
+
+- Added a daily GitHub Actions check and manual trigger for stable Runpod skill releases. Each new version gets one reviewable PR with the bundle, checksum and documentation updates.
+- Added `scripts/update_official.py` to prepare the same update locally from a stable release tag.
+
 ## 2026-12-23
 
 ### Added

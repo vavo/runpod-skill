@@ -1,0 +1,56 @@
+name: Check official Runpod skills
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+concurrency: update-official-runpod
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open one pull request per stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          upstream=runpod/runpod-plugins-official
+          tag=$(gh api "repos/$upstream/releases/latest" --jq .tag_name)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          branch="automation/runpod-$tag"
+          existing=$(gh pr list --base main --head "$branch" --state all --json url --jq '.[0].url // empty')
+          if [[ -n "$existing" ]]; then
+            echo "Already proposed $tag at $existing"
+            exit 0
+          fi
+
+          # Only package upstream files here. The read-only PR checks run the bundled tests.
+          python3 scripts/update_official.py "$tag" | tee "$RUNNER_TEMP/update.md"
+          if git diff --quiet; then exit 0; fi
+          git add README.md runpod/assets/runpod-official.zip runpod/references/official.md runpod/scripts/runpod_docs.py
+          git diff --cached --check
+          title="Update official Runpod skills to $tag"
+          # A previous run may have pushed the branch before PR creation failed.
+          remote=$(git ls-remote origin "refs/heads/$branch")
+          if [[ -n "$remote" ]]; then
+            git fetch --depth=1 origin "refs/heads/$branch"
+            git diff --cached --exit-code FETCH_HEAD
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "$title"
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          echo >> "$RUNNER_TEMP/update.md"
+          echo "[Release notes](https://github.com/$upstream/releases/tag/$tag)" >> "$RUNNER_TEMP/update.md"
+          gh pr create --base main --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/update.md"
