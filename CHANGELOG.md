@@ -2,8 +2,20 @@
 
 ## 2026-12-23
 
-- Integrated Runpod's 18 official skills from v2.6.1, including worked examples, migration scanners, ComfyUI repair tools and vLLM checks.
-- Added offline extraction and verification, hosted MCP setup and current Runpod SDK routing.
+### Added
+
+- Bundled all 18 official Runpod skills from v2.6.1 and 27 worked examples behind the existing `$runpod` command. See the [workflow guide](runpod/references/official.md) for the full list.
+- Added workflows for GPU sizing and availability, Pod diagnostics, Serverless scaling, cost audits, template authoring and vLLM serving.
+- Included two local migration scanners, three ComfyUI workflow tools and a live vLLM endpoint tester.
+- Added `runpod_docs.py official` to verify and unpack the bundled guides and tools offline.
+- Added CI checks for guide coverage, all six tool entry points and 101 upstream tests.
+
+### Changed
+
+- Updated MCP setup guidance for hosted OAuth and documented the current Python SDK and `rp flash` workflows.
+- Documented how to upgrade an existing installation and run both migration scans from a project directory.
+
+To upgrade, pull the latest changes and repeat the [installation step](README.md#2-install-it-for-codex) to copy the bundled archive into Codex. Existing MCP settings stay in place.
 
 ## 2026-11-22
 
