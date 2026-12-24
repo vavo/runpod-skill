@@ -26,5 +26,5 @@ jobs:
       - name: Validate Markdown links
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --no-progress README.md runpod/**/*.md
+          args: --no-progress --exclude=^https://www[.]patreon[.]com/vavo$ README.md runpod/**/*.md
           fail: true
